@@ -115,8 +115,9 @@
     text-shadow: 0 0 20px rgba(46, 196, 182, 0.7);
   }
 
-.scoreboard.score-box.round-box.score-num {
-    font-size: 1.6rem;
+/* Correction : Sélecteur CSS corrigé - Taille du chiffre du round réduite */
+.score-box.round-box .score-num {
+    font-size: 2.5rem;
     text-shadow: none;
   }
 
@@ -237,8 +238,9 @@
     flex: 0 0 70px;
     height: 70px;
   }
-.scoreboard.score-box.round-box.score-num {
-    font-size: 1.3rem;
+/* Correction : Sélecteur CSS corrigé en media query - Taille réduite */
+.score-box.round-box .score-num {
+    font-size: 1.8rem;
   }
 .btn-reset { font-size: 1.2rem; padding: 12px 35px; }
   }
@@ -279,13 +281,13 @@
 
   <div class="bottom-controls">
     <div class="choices">
-      <button class="btn-choice" id="btnPierre" onclick="play('pierre')">✊</button>
-      <button class="btn-choice" id="btnPapier" onclick="play('papier')">✋</button>
-      <button class="btn-choice" id="btnCiseaux" onclick="play('ciseaux')">✌️</button>
+      <button class="btn-choice" id="btnPierre" aria-label="Pierre">✊</button>
+      <button class="btn-choice" id="btnPapier" aria-label="Papier">✋</button>
+      <button class="btn-choice" id="btnCiseaux" aria-label="Ciseaux">✌️</button>
     </div>
 
     <div class="controls">
-      <button class="btn-reset" onclick="reset()">🎮 Rejouer</button>
+      <button class="btn-reset" id="btnReset">🎮 Rejouer</button>
     </div>
   </div>
 </div>
@@ -398,6 +400,14 @@ function reset() {
   document.getElementById('btnPapier').disabled = false;
   document.getElementById('btnCiseaux').disabled = false;
 }
+
+/* Event listeners au lieu de onclick inline */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('btnPierre').addEventListener('click', () => play('pierre'));
+  document.getElementById('btnPapier').addEventListener('click', () => play('papier'));
+  document.getElementById('btnCiseaux').addEventListener('click', () => play('ciseaux'));
+  document.getElementById('btnReset').addEventListener('click', reset);
+});
 
 // Enregistrement Service Worker
 if ('serviceWorker' in navigator) {
