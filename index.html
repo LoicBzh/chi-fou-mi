@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Chi Fu Mi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg1: #0d1b2a;
+    --bg2: #1b263b;
+    --accent: #2ec4b6;
+    --accent2: #7b2cbf;
+    --glass: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --text: #e2e8f0;
+    --win: #06d6a0;
+    --lose: #ef476f;
+    --draw: #ffd166;
+  }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+  }
+
+.game {
+    width: 100%;
+    max-width: 750px;
+    height: 95vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    padding: 30px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+  }
+
+.labels-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 70px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 5px;
+    margin-bottom: 12px;
+  }
+
+.game-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+.scoreboard {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    margin-top: 0;
+  }
+
+.score-box {
+    flex: 1;
+    background: rgba(0,0,0,0.4);
+    padding: 30px 15px;
+    border-radius: 20px;
+    border: 2px solid var(--glass-border);
+    text-align: center;
+  }
+
+.score-box.round-box {
+    flex: 0 0 90px;
+    height: 90px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+  }
+
+.score-num {
+    font-size: 4rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(46, 196, 182, 0.7);
+  }
+
+.scoreboard.score-box.round-box.score-num {
+    font-size: 1.6rem;
+    text-shadow: none;
+  }
+
+.battle {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-bottom: 30px;
+    min-height: 130px;
+  }
+
+.choice-display {
+    font-size: 4.5rem;
+    width: 130px;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass);
+    border: 2px solid var(--glass-border);
+    border-radius: 24px;
+  }
+
+.choice-display.animate {
+    animation: shake 0.5s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-12px) rotate(-6deg); }
+    75% { transform: translateX(12px) rotate(6deg); }
+  }
+
+.vs {
+    font-size: 1.8rem;
+    font-weight: 700;
+    opacity: 0.4;
+  }
+
+.result {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    height: 35px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+.result.win { color: var(--win); }
+.result.lose { color: var(--lose); }
+.result.draw { color: var(--draw); }
+.result.match { color: var(--accent); font-size: 2rem; }
+
+.bottom-controls {
+    margin-top: auto;
+  }
+
+.choices {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+.btn-choice {
+    width: 110px;
+    height: 110px;
+    border-radius: 24px;
+    border: 2px solid var(--glass-border);
+    background: var(--glass);
+    font-size: 3.5rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+.btn-choice:hover:not(:disabled) {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 35px rgba(46, 196, 182, 0.4);
+  }
+
+.btn-choice:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+.controls {
+    display: flex;
+    justify-content: center;
+  }
+
+.btn-reset {
+    padding: 14px 40px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: white;
+    font-weight: 700;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+.btn-reset:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(123, 44, 191, 0.5);
+  }
+
+  @media (max-width: 600px) {
+.game { padding: 20px; height: 95vh; }
+.labels-top { font-size: 1.5rem; padding: 0 35px; margin-bottom: 8px; margin-top: 3px; }
+.choice-display { width: 95px; height: 95px; font-size: 3rem; }
+.btn-choice { width: 90px; height: 90px; font-size: 3rem; }
+.score-num { font-size: 3rem; }
+.score-box.round-box {
+    flex: 0 0 70px;
+    height: 70px;
+  }
+.scoreboard.score-box.round-box.score-num {
+    font-size: 1.3rem;
+  }
+.btn-reset { font-size: 1.2rem; padding: 12px 35px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <h1>CHI FU MI</h1>
+
+  <div class="labels-top">
+    <span>👦</span>
+    <span>🔄</span>
+    <span>🤖</span>
+  </div>
+
+  <div class="game-content">
+    <div class="scoreboard">
+      <div class="score-box">
+        <div class="score-num" id="playerScore">0</div>
+      </div>
+      <div class="score-box round-box">
+        <div class="score-num" id="round">0</div>
+      </div>
+      <div class="score-box">
+        <div class="score-num" id="botScore">0</div>
+      </div>
+    </div>
+
+    <div class="battle">
+      <div class="choice-display" id="playerDisplay">?</div>
+      <div class="vs">VS</div>
+      <div class="choice-display" id="botDisplay">?</div>
+    </div>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="bottom-controls">
+    <div class="choices">
+      <button class="btn-choice" id="btnPierre" onclick="play('pierre')">✊</button>
+      <button class="btn-choice" id="btnPapier" onclick="play('papier')">✋</button>
+      <button class="btn-choice" id="btnCiseaux" onclick="play('ciseaux')">✌️</button>
+    </div>
+
+    <div class="controls">
+      <button class="btn-reset" onclick="reset()">🎮 Rejouer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const choices = ['pierre', 'papier', 'ciseaux'];
+const emojis = { pierre: '✊', papier: '✋', ciseaux: '✌️' };
+
+let playerScore = 0;
+let botScore = 0;
+let round = 0;
+let gameOver = false;
+
+function play(playerChoice) {
+  if (gameOver) return;
+
+  const botChoice = choices[Math.floor(Math.random() * 3)];
+  const playerDisplay = document.getElementById('playerDisplay');
+  const botDisplay = document.getElementById('botDisplay');
+
+  playerDisplay.classList.add('animate');
+  botDisplay.classList.add('animate');
+
+  setTimeout(() => {
+    playerDisplay.textContent = emojis[playerChoice];
+    botDisplay.textContent = emojis[botChoice];
+    playerDisplay.classList.remove('animate');
+    botDisplay.classList.remove('animate');
+
+    const result = getResult(playerChoice, botChoice);
+    updateScore(result);
+  }, 400);
+}
+
+function getResult(player, bot) {
+  if (player === bot) return 'draw';
+  if (
+    (player === 'pierre' && bot === 'ciseaux') ||
+    (player === 'papier' && bot === 'pierre') ||
+    (player === 'ciseaux' && bot === 'papier')
+  ) return 'win';
+  return 'lose';
+}
+
+function updateScore(result) {
+  round++;
+  document.getElementById('round').textContent = round;
+
+  if (result === 'win') {
+    playerScore++;
+    document.getElementById('playerScore').textContent = playerScore;
+  }
+  if (result === 'lose') {
+    botScore++;
+    document.getElementById('botScore').textContent = botScore;
+  }
+
+  displayResult(result);
+  checkMatchEnd();
+}
+
+function displayResult(result) {
+  const resultEl = document.getElementById('result');
+  resultEl.className = 'result ' + result;
+
+  if (result === 'win') resultEl.textContent = 'Manche gagnée!';
+  if (result === 'lose') resultEl.textContent = 'Manche perdue!';
+  if (result === 'draw') resultEl.textContent = 'Égalité!';
+}
+
+function checkMatchEnd() {
+  if (playerScore === 2) {
+    endMatch('win');
+  } else if (botScore === 2) {
+    endMatch('lose');
+  }
+}
+
+function endMatch(outcome) {
+  gameOver = true;
+  const resultEl = document.getElementById('result');
+  resultEl.className = 'result match';
+
+  if (outcome === 'win') {
+    resultEl.textContent = 'VICTOIRE! 🏆';
+  } else {
+    resultEl.textContent = 'DÉFAITE! 💀';
+  }
+
+  document.getElementById('btnPierre').disabled = true;
+  document.getElementById('btnPapier').disabled = true;
+  document.getElementById('btnCiseaux').disabled = true;
+}
+
+function reset() {
+  playerScore = 0;
+  botScore = 0;
+  round = 0;
+  gameOver = false;
+
+  document.getElementById('playerScore').textContent = 0;
+  document.getElementById('botScore').textContent = 0;
+  document.getElementById('round').textContent = 0;
+  document.getElementById('playerDisplay').textContent = '?';
+  document.getElementById('botDisplay').textContent = '?';
+  document.getElementById('result').textContent = '';
+  document.getElementById('result').className = 'result';
+
+  document.getElementById('btnPierre').disabled = false;
+  document.getElementById('btnPapier').disabled = false;
+  document.getElementById('btnCiseaux').disabled = false;
+}
+
+// Enregistrement Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js');
+  });
+}
+</script>
+
+</body>
+</html>
