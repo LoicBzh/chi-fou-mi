@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chifumi-v1';
+const CACHE_NAME = 'chifumi-v2';
 const urlsToCache = [
   './',
   './index.html',
